@@ -1,0 +1,13 @@
+.env
+*.env
+!.env.example
+_work/
+logs/
+Clips/
+Downloads/
+__pycache__/
+*.pyc
+*.lnk
+*.mp4
+*.webm
+*.mkv
