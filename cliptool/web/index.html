@@ -106,6 +106,8 @@
   .set-row { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .set-row:last-child { border-bottom: 0; }
   .set-row b { font-size: 14px; } .set-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--orange); cursor: pointer; font-size: 12px; font-weight: 600; }
+  textarea.drop { border-color: var(--orange); background: rgba(255,154,60,.06); }
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--panel2);
     border: 1px solid var(--line); padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 20; }
   .toast.show { transform: translateX(-50%) translateY(0); }
@@ -140,7 +142,7 @@
       <p class="sub">Instagram reels, YouTube Shorts/videos, Facebook, X, TikTok... ek ya 100 links. Saare ek hi folder me aayenge.</p>
       <label for="dl-links">Links (har link nayi line me, ya sab ek saath paste)</label>
       <textarea id="dl-links" placeholder="https://www.instagram.com/reel/...&#10;https://youtube.com/shorts/...&#10;https://www.instagram.com/reel/..."></textarea>
-      <div class="count" id="dl-count">0 links</div>
+      <div class="count"><span id="dl-count">0 links</span> · <button class="linkbtn" data-paste="dl-links">📋 Paste</button> · .txt file yahan drop kar sakte ho</div>
       <div class="row">
         <div><label for="dl-folder">Folder ka naam (optional)</label>
           <input type="text" id="dl-folder" placeholder="Reels 29 Nov"></div>
@@ -160,6 +162,7 @@
       <p class="sub">Farm ka engine: poori video sunta hai, best GTA 6 moments chunta hai, 9:16 edit karta hai (streamer upar, game neeche), captions aur hook lagata hai.</p>
       <label for="cl-links">Video / stream link (ek se zyada ho to har ek alag job banegi)</label>
       <textarea id="cl-links" style="min-height:90px" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+      <div class="count"><button class="linkbtn" data-paste="cl-links">📋 Paste</button></div>
       <div class="row">
         <div><label>Caption chahiye?</label>
           <div class="seg" id="cl-caption"><button data-v="yes" class="on">Haan</button><button data-v="no">Nahi</button></div></div>
@@ -261,6 +264,29 @@ $("#cl-go").onclick = async () => {
   } catch (e) { $("#cl-msg").className = "msg err"; $("#cl-msg").textContent = e.message; }
   $("#cl-go").disabled = false;
 };
+
+// --- paste button + drop a .txt / .csv file of links (or links dragged from another tab)
+const addText = (ta, text) => { ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + text.trim(); ta.dispatchEvent(new Event("input")); };
+$$("[data-paste]").forEach(b => b.onclick = async () => {
+  const ta = $("#" + b.dataset.paste);
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!linksIn(t).length) return toast("Clipboard me koi link nahi");
+    addText(ta, linksIn(t).join("\n")); toast(linksIn(t).length + " link paste ✓");
+  } catch { ta.focus(); toast("Ctrl+V dabao"); }
+});
+$$("textarea").forEach(ta => {
+  ta.addEventListener("dragover", e => { e.preventDefault(); ta.classList.add("drop"); });
+  ta.addEventListener("dragleave", () => ta.classList.remove("drop"));
+  ta.addEventListener("drop", async e => {
+    e.preventDefault(); ta.classList.remove("drop");
+    let text = e.dataTransfer.getData("text/plain") || "";
+    for (const f of e.dataTransfer.files) if (f.size < 2e6) text += "\n" + await f.text();
+    const n = linksIn(text).length;
+    if (!n) return toast("Isme koi link nahi mila");
+    addText(ta, linksIn(text).join("\n")); toast(n + " link add ✓");
+  });
+});
 
 // --- jobs
 const open = new Set();
