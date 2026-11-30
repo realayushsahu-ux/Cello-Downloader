@@ -322,6 +322,16 @@ class Handler(BaseHTTPRequestHandler):
             if p:
                 open_folder(p if p.is_dir() else p.parent)
             return self._send(200, {"ok": bool(p)})
+        if path == "/api/retry":
+            old = JOBS.get(str(body.get("id", "")))
+            some_failed = old and old["kind"] == "download" and (old.get("result") or {}).get("failed")
+            if not old or (old["status"] != "failed" and not some_failed):
+                return self._send(400, {"error": "sirf failed job dobara chal sakti hai"})
+            data = dict(old["data"])
+            if old["kind"] == "download" and old.get("result"):     # only the links that failed
+                data["links"] = [f["url"] for f in old["result"].get("failed", [])] or data["links"]
+            j = _job(old["kind"], old["title"] + " (retry)", data)
+            return self._send(200, {"id": j["id"]})
         if path == "/api/clear":
             for i in list(ORDER):
                 if JOBS[i]["status"] in ("done", "failed"):

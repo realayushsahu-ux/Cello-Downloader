@@ -49,6 +49,16 @@ def main():
         assert seen[0]["links"] == ["https://a.com/reel/1", "https://b.com/2"] and seen[0]["folder"] == "X"
         jobs = call("/api/jobs")[1]
         assert jobs[0]["status"] == "done" and jobs[0]["log"][-1].endswith("fake ok")
+        def half(j, say):                                     # one link fails → "retry failed links"
+            seen.append(j["data"])
+            j["result"] = {"folder": "X", "ok": [], "failed": [{"url": j["data"]["links"][-1], "error": "login"}]}
+        web._do_download = half
+        jid = call("/api/download", {"links": "https://a.com/1 https://a.com/2"})[1]["id"]
+        time.sleep(0.5)
+        assert call("/api/retry", {"id": "nope"})[0] == 400
+        assert call("/api/retry", {"id": jid})[0] == 200
+        time.sleep(0.5)
+        assert seen[-1]["links"] == ["https://a.com/2"], seen[-1]        # only the failed link again
         call("/api/clear", {})
         assert call("/api/jobs")[1] == []
         assert set(call("/api/library")[1]) == {"clips", "downloads"}

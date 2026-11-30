@@ -268,6 +268,8 @@ function jobHtml(j) {
   const res = j.result || {}, last = j.log[j.log.length - 1] || "";
   let links = "";
   if (j.status === "done" && j.kind === "download") links = `<button class="btn ghost small" data-open="${esc(res.ok?.[0]?.path || "")}">Folder kholo</button><span class="kind">${res.ok?.length || 0} ok · ${res.failed?.length || 0} failed</span>`;
+  if (j.status === "failed") links = `<button class="btn small" data-retry="${j.id}">↻ Retry</button>`;
+  if (j.status === "done" && j.kind === "download" && res.failed?.length) links += `<button class="btn ghost small" data-retry-failed="${j.id}">↻ Failed links dobara</button>`;
   if (j.status === "done" && j.kind === "clip") links = `<button class="btn ghost small" data-lib="1">${res.clips?.length || 0} clips dekho</button><button class="btn ghost small" data-open="${esc(res.clips?.[0]?.path || "")}">Folder</button>`;
   return `<div class="job ${open.has(j.id) ? "open" : ""}" data-id="${j.id}">
     <div class="job-top"><span class="badge b-${j.status}">${j.status}</span><span class="job-title" title="${esc(j.title)}">${esc(j.title)}</span><span class="kind">${j.kind} · ${j.created}</span></div>
@@ -290,6 +292,8 @@ async function refresh() {
 }
 $("#jobs").onclick = e => {
   const o = e.target.closest("[data-open]"); if (o) { api("/api/open", {path: o.dataset.open}); return; }
+  const r = e.target.closest("[data-retry],[data-retry-failed]");
+  if (r) { api("/api/retry", {id: r.dataset.retry || r.dataset.retryFailed}).then(() => { toast("Dobara shuru ✓"); refresh(); }).catch(err => toast(err.message)); return; }
   if (e.target.closest("[data-lib]")) { $('nav button[data-v="library"]').click(); return; }
   const j = e.target.closest(".job"); if (!j) return;
   open.has(j.dataset.id) ? open.delete(j.dataset.id) : open.add(j.dataset.id); j.classList.toggle("open");
