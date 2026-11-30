@@ -3,6 +3,7 @@
 Works with Instagram reels, YouTube Shorts + videos, Facebook, X/Twitter, TikTok, Twitch/Kick clips and
 anything else yt-dlp knows. Every link of one batch lands in ONE folder: Downloads\\<folder name>\\.
 A link that fails does not stop the others; failed links are listed in _failed_links.txt in that folder.
+Next to every video: "<same name> - caption.txt" = the post's original caption / description (when it has one).
 Pasting the same links into the same folder again skips the ones already there (_downloaded.txt).
 """
 
@@ -54,9 +55,11 @@ def _fmt(quality) -> str:
 
 def download_one(url: str, folder: Path, quality="best") -> tuple[bool, str]:
     """(ok, file name or error). Tries without cookies first, then with browser cookies if set."""
-    out = str(folder / "%(uploader,channel,creator|video).40B - %(title,description|clip).70B [%(id)s].%(ext)s")
+    name = "%(uploader,channel,creator|video).40B - %(title,description|clip).70B [%(id)s]"
+    out = str(folder / f"{name}.%(ext)s")
     base = [_ytdlp(), "--no-warnings", "--no-playlist", "--windows-filenames", "--no-mtime",
             "-f", _fmt(quality), "--merge-output-format", "mp4", "-o", out,
+            "--write-description", "-o", f"description:{folder / name}",   # the reel's own caption
             "--print", "after_move:filepath", "--retries", "5", "--fragment-retries", "5",
             "--download-archive", str(folder / "_downloaded.txt")]       # same link again → skipped
     if "youtu" in url and not shutil.which("deno"):
@@ -67,6 +70,8 @@ def download_one(url: str, folder: Path, quality="best") -> tuple[bool, str]:
         p = subprocess.run([*base, *extra, url], capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=1800)
         if p.returncode == 0:
+            for d in folder.glob("*.description"):                       # yt-dlp's name → "<video> - caption.txt"
+                d.replace(d.with_name(d.stem + " - caption.txt"))
             files = [ln.strip() for ln in p.stdout.splitlines() if ln.strip()]
             return True, Path(files[-1]).name if files else "pehle se is folder me hai (skip)"
         err = (p.stderr or p.stdout or "yt-dlp failed").strip().splitlines()[-1]

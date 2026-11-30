@@ -180,7 +180,7 @@ def library() -> dict:
             for v in vids:
                 cap = d / f"{v.stem} - caption.txt"
                 items.append({"name": v.name, "path": _rel(v), "mb": round(v.stat().st_size / 1e6, 1),
-                              "caption": cap.read_text(encoding="utf-8") if clips and cap.exists() else ""})
+                              "caption": cap.read_text(encoding="utf-8")[:3000] if cap.exists() else ""})
             out.append({"name": d.name, "path": _rel(d), "count": len(vids), "items": items,
                         "when": time.strftime("%d %b %H:%M", time.localtime(d.stat().st_mtime))})
         return out

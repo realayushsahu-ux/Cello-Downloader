@@ -310,7 +310,7 @@ async function loadLib() {
         <div class="btns">${it.caption ? `<button class="btn small" data-copy="${esc(captionOnly(it.caption))}">Copy caption</button>` : ""}
           <a class="btn ghost small" href="${fileUrl(it.path, true)}" style="text-decoration:none">Save</a></div></div></div>`).join("")}</div></div>`).join("");
 }
-const captionOnly = t => t.split("\n\n").slice(1).join("\n\n").trim() || t;
+const captionOnly = t => t.startsWith("TITLE:") ? (t.split("\n\n").slice(1).join("\n\n").trim() || t) : t.trim();
 $("#lib").onclick = e => {
   const c = e.target.closest("[data-copy]"); if (c) { navigator.clipboard.writeText(c.dataset.copy).then(() => toast("Caption copy ho gaya ✓")); return; }
   const o = e.target.closest("[data-open]"); if (o) api("/api/open", {path: o.dataset.open});
