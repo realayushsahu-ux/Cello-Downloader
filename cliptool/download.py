@@ -3,6 +3,7 @@
 Works with Instagram reels, YouTube Shorts + videos, Facebook, X/Twitter, TikTok, Twitch/Kick clips and
 anything else yt-dlp knows. Every link of one batch lands in ONE folder: Downloads\\<folder name>\\.
 A link that fails does not stop the others; failed links are listed in _failed_links.txt in that folder.
+Pasting the same links into the same folder again skips the ones already there (_downloaded.txt).
 """
 
 import re
@@ -56,7 +57,8 @@ def download_one(url: str, folder: Path, quality="best") -> tuple[bool, str]:
     out = str(folder / "%(uploader,channel,creator|video).40B - %(title,description|clip).70B [%(id)s].%(ext)s")
     base = [_ytdlp(), "--no-warnings", "--no-playlist", "--windows-filenames", "--no-mtime",
             "-f", _fmt(quality), "--merge-output-format", "mp4", "-o", out,
-            "--print", "after_move:filepath", "--retries", "5", "--fragment-retries", "5"]
+            "--print", "after_move:filepath", "--retries", "5", "--fragment-retries", "5",
+            "--download-archive", str(folder / "_downloaded.txt")]       # same link again → skipped
     if "youtu" in url and not shutil.which("deno"):
         base += ["--js-runtimes", "node"]
     tries = [[]] + ([_cookie_args()] if _cookie_args() else [])
@@ -66,7 +68,7 @@ def download_one(url: str, folder: Path, quality="best") -> tuple[bool, str]:
                            errors="replace", timeout=1800)
         if p.returncode == 0:
             files = [ln.strip() for ln in p.stdout.splitlines() if ln.strip()]
-            return True, Path(files[-1]).name if files else "done"
+            return True, Path(files[-1]).name if files else "pehle se is folder me hai (skip)"
         err = (p.stderr or p.stdout or "yt-dlp failed").strip().splitlines()[-1]
         if not LOGIN.search(err):
             break
@@ -91,6 +93,7 @@ def download_batch(links: list[str], folder_name: str = "", quality="best", say=
             good, what = False, str(exc)[:300]
         (ok if good else failed).append((url, what))
         say(f"        {'OK  ' + what if good else 'FAILED  ' + what}")
+    (folder / "_failed_links.txt").unlink(missing_ok=True)       # an old list from an earlier try
     if failed:
         (folder / "_failed_links.txt").write_text(
             "\n".join(f"{u}\n    {e}" for u, e in failed) + "\n", encoding="utf-8")
