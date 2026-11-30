@@ -68,6 +68,18 @@ caption_language (auto/hinglish/english), default_layout, voice_commentary, only
 Instagram kabhi-kabhi login maangta hai. Tool Firefox ki cookies use karta hai (farm ki `.env` me
 `YTDLP_COOKIES_FROM_BROWSER=firefox`). Bas Firefox me Instagram par login rehna chahiye.
 
+## Problem aaye to
+Sabse pehle `cliptool.py doctor` chalao. Ye har cheez ke aage OK ya !! dikhata hai.
+
+| Problem | Kya karo |
+|---|---|
+| Kuch links fail ho gaye | Website ke Jobs me **↻ Failed links dobara** dabao. Jo pehle download ho chuke hain wo skip ho jayenge. |
+| Instagram "login required" | Firefox me Instagram par login karo, phir Retry dabao |
+| Clip edit me fail (`Insufficient memory`) | Farm aur Chrome ke tabs kam karo. Tool fail hua clip ek baar khud dobara banata hai. |
+| Website nahi khul rahi | `logs\web_console.log` aur `logs\web_errors.log` dekho. Port 8790 koi aur program to nahi le raha? |
+| Sheet ka link uthaya nahi gaya | Status column khali hona chahiye (ya `retry`). `logs\check_errors.log` dekho. |
+| Har reel ka asli caption | Video ke saath `<video> - caption.txt` me hai, aur Library me bhi dikhta hai |
+
 ## Commands
 ```powershell
 cd D:\gta6-clip-tool

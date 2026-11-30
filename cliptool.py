@@ -13,6 +13,7 @@
 """
 
 import argparse
+import os
 import sys
 import time
 import traceback
@@ -227,6 +228,15 @@ def cmd_doctor(_):
         except Exception as exc:  # noqa: BLE001
             line(False, f"Sheet does not open: {str(exc)[:150]}")
     line(launcher.installed(), "auto-check task (python cliptool.py install)")
+    from cliptool import web
+    desk = Path(os.path.expandvars(r"%USERPROFILE%\Desktop")) / "celloDownloader.lnk"
+    line(desk.exists() or (engine.HOME / "celloDownloader.lnk").exists(),
+         "celloDownloader shortcut" + ("" if desk.exists() else "  ← python cliptool.py install"))
+    line(True, f"celloDownloader website: {'running on' if web.running() else 'off (opens with the shortcut),'} "
+               f"http://127.0.0.1:{web.PORT}")
+    err = engine.LOGS / "web_errors.log"
+    if err.exists() and err.stat().st_size:
+        print(f"       last website error: {err.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1][:150]}")
     line(env("YTDLP_COOKIES_FROM_BROWSER") or env("YTDLP_COOKIES_FILE") or True,
          "Instagram cookies: " + (env("YTDLP_COOKIES_FROM_BROWSER") or env("YTDLP_COOKIES_FILE") or
                                   "not set (only needed if Instagram asks for login)"))
