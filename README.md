@@ -5,6 +5,17 @@ Ye Clipping Farm ke engine se chalta hai: wahi moment picking, 9:16 edit (stream
 word-by-word captions, hook title aur AI caption. Iska data, database aur clips alag rehte hain,
 isliye farm ki posting queue me kuch nahi jaata.
 
+## celloDownloader (website, isi PC par)
+Desktop par **celloDownloader** double-click karo. Browser me `http://127.0.0.1:8790` khulega, jisme 4 tabs hain:
+- **Download Reels**: bahut saare links paste karo, folder ka naam do, quality chuno (Best / 1080p / 720p).
+- **Clip + Caption**: video ka link do, phir caption haan/nahi, kitne clips, voiceover, layout aur extra hashtags chuno.
+- **Library**: bane hue clips browser me hi chalao, *Copy caption* dabao, *Save* se file download karo.
+- **Settings**: common hashtags, AI hashtags, clips per video, caption ki bhasha... Agar Sheet connected hai to "Sheet abhi check karo" button bhi milega.
+
+Right side me **Jobs** panel hai, jo live progress dikhata hai (job par click karo to poora log khulta hai).
+Browser tab band karo: koi kaam nahi chal raha ho to website **2 minute baad khud band** ho jayegi.
+Koi kaam chal raha ho to wo poora hoga, uske baad band hogi. Website sirf isi PC se khulti hai (127.0.0.1).
+
 ## 3 tools
 
 | Tool | Kaise chalao | Result kahan milega |
@@ -64,5 +75,7 @@ D:\python-clipping-automation-farm\.venv\Scripts\python.exe cliptool.py doctor  
 D:\python-clipping-automation-farm\.venv\Scripts\python.exe cliptool.py download URL1 URL2 --folder "Naam"
 D:\python-clipping-automation-farm\.venv\Scripts\python.exe cliptool.py process URL --clips 5 --hashtags "#extra"
 D:\python-clipping-automation-farm\.venv\Scripts\python.exe cliptool.py uninstall     # auto-check band karo (install = wapas chalu)
+D:\python-clipping-automation-farm\.venv\Scripts\python.exe cliptool.py web           # celloDownloader website
 D:\python-clipping-automation-farm\.venv\Scripts\python.exe -m tests.test_offline     # offline tests
+D:\python-clipping-automation-farm\.venv\Scripts\python.exe -m tests.test_web         # website tests
 ```
