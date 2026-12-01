@@ -8,6 +8,7 @@
   python cliptool.py check              (Task Scheduler, hidden) open the sheet window only if there is work
   python cliptool.py setup-sheet        make the tabs in your Google Sheet (CLIPTOOL_SHEET_ID in .env)
   python cliptool.py install            auto-check every 2 min + desktop shortcuts   (uninstall = remove)
+  python cliptool.py web                celloDownloader website in the browser (closes itself when the tab is gone)
   python cliptool.py doctor             check that everything is in place
 """
 
@@ -173,6 +174,12 @@ def cmd_setup_sheet(_):
     return 0
 
 
+def cmd_web(a):
+    from cliptool import web
+    web.serve(open_browser=not a.no_browser)
+    return 0
+
+
 def cmd_install(_):
     from cliptool import launcher
     print(launcher.install())
@@ -227,6 +234,9 @@ def cmd_doctor(_):
 
 
 def main():
+    if sys.stdout is None:                      # pythonw (celloDownloader shortcut): no console → log file
+        engine.LOGS.mkdir(parents=True, exist_ok=True)
+        sys.stdout = sys.stderr = open(engine.LOGS / "web_console.log", "a", encoding="utf-8", buffering=1)
     for st in (sys.stdout, sys.stderr):
         try:
             st.reconfigure(encoding="utf-8", errors="replace")
@@ -252,6 +262,8 @@ def main():
     pr.add_argument("--clips")
     pr.add_argument("--hashtags", default="")
     pr.add_argument("--no-caption", action="store_true")
+    w = sub.add_parser("web")
+    w.add_argument("--no-browser", action="store_true")
     for n in ("sheet", "check", "setup-sheet", "install", "uninstall", "doctor"):
         sub.add_parser(n)
     a = p.parse_args()
@@ -261,7 +273,7 @@ def main():
     engine.boot()
     fn = {"reels": cmd_reels, "download": cmd_reels, "clip": cmd_clip, "process": cmd_clip, "sheet": cmd_sheet,
           "check": cmd_check, "setup-sheet": cmd_setup_sheet, "install": cmd_install, "uninstall": cmd_uninstall,
-          "doctor": cmd_doctor}[a.cmd]
+          "doctor": cmd_doctor, "web": cmd_web}[a.cmd]
     window = a.cmd in ("reels", "clip", "sheet") and not getattr(a, "urls", None) and not getattr(a, "url", None)
     try:
         code = fn(a)
