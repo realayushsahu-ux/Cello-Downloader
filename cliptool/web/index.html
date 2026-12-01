@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>celloDownloader</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff3d7f'/><path d='M16 7v12m0 0-5-5m5 5 5-5M9 24h14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    --bg: #0d0e14; --panel: #151722; --panel2: #1b1e2c; --line: #262a3b; --text: #eceef6; --muted: #8a90a8;
+    --pink: #ff3d7f; --orange: #ff9a3c; --green: #36d399; --red: #ff5c5c; --blue: #5b8cff;
+    --grad: linear-gradient(135deg, #ff3d7f 0%, #ff9a3c 100%);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  a { color: var(--orange); }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: rgba(13,14,20,.92); backdrop-filter: blur(10px); z-index: 5; }
+  .logo { width: 38px; height: 38px; border-radius: 11px; background: var(--grad); display: grid; place-items: center;
+    box-shadow: 0 6px 20px rgba(255,61,127,.35); }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .brand span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { color: var(--muted); font-size: 13px; }
+  .pills { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line);
+    color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.busy { background: var(--orange); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  nav { display: flex; gap: 6px; padding: 14px 28px 0; }
+  nav button { background: none; border: 0; padding: 10px 16px; border-radius: 10px 10px 0 0; cursor: pointer;
+    color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--text); border-bottom-color: var(--pink); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; padding: 22px 28px 40px; }
+  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; }
+  .card .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .view { display: none; } .view.active { display: block; }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  textarea, input[type=text], input[type=number], select { width: 100%; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px 13px; outline: none; transition: border-color .15s; }
+  textarea:focus, input:focus, select:focus { border-color: var(--pink); }
+  textarea { min-height: 150px; resize: vertical; font-family: Consolas, monospace; font-size: 13.5px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .count { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; }
+  .seg button.on { background: var(--panel2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+
+  .actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 11px; padding: 12px 22px; font-weight: 700; cursor: pointer; background: var(--grad);
+    color: #fff; box-shadow: 0 6px 18px rgba(255,61,127,.28); transition: transform .1s, opacity .15s; }
+  .btn:hover { transform: translateY(-1px); } .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn.ghost { background: var(--panel2); box-shadow: none; border: 1px solid var(--line); color: var(--text); font-weight: 600; }
+  .btn.small { padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+  .msg { font-size: 13px; color: var(--muted); }
+  .msg.err { color: var(--red); }
+
+  .jobs h3 { margin: 0; font-size: 15px; }
+  .jobs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .job { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--panel2); }
+  .job-top { display: flex; gap: 10px; align-items: center; }
+  .job-title { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: .4px; }
+  .b-waiting { background: #2a2d3f; color: var(--muted); } .b-running { background: rgba(255,154,60,.15); color: var(--orange); }
+  .b-done { background: rgba(54,211,153,.14); color: var(--green); } .b-failed { background: rgba(255,92,92,.14); color: var(--red); }
+  .kind { font-size: 11px; color: var(--muted); }
+  .bar { height: 3px; background: var(--line); border-radius: 3px; margin: 10px 0 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 40%; background: var(--grad); animation: slide 1.4s infinite ease-in-out; }
+  @keyframes slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+  .log { font: 11.5px/1.45 Consolas, monospace; color: var(--muted); max-height: 120px; overflow: auto; white-space: pre-wrap;
+    margin-top: 8px; background: var(--bg); border-radius: 8px; padding: 8px; display: none; }
+  .job.open .log { display: block; }
+  .job-last { font-size: 12px; color: var(--muted); margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .job-links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 26px 8px; border: 1px dashed var(--line); border-radius: 12px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .clip { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .clip video { width: 100%; aspect-ratio: 9/16; background: #000; display: block; object-fit: contain; }
+  .clip.wide video { aspect-ratio: 16/9; }
+  .clip .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .clip .name { font-weight: 600; font-size: 13.5px; }
+  .cap { font-size: 12.5px; color: #c9cde0; white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding: 8px;
+    max-height: 130px; overflow: auto; }
+  .clip .btns { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
+  .folder { margin-bottom: 26px; }
+  .folder-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .folder-head h4 { margin: 0; font-size: 15px; }
+  .folder-head .when { color: var(--muted); font-size: 12px; }
+  .folder-head .btn { margin-left: auto; }
+  .lib-tabs { margin-bottom: 18px; }
+  .hint { font-size: 12.5px; color: var(--muted); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; margin-top: 16px; }
+  .set-row { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .set-row:last-child { border-bottom: 0; }
+  .set-row b { font-size: 14px; } .set-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--panel2);
+    border: 1px solid var(--line); padding: 10px 18px; border-radius: 10px; transition: transform .25s; z-index: 20; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></div>
+  <div>
+    <div class="brand">cello<span>Downloader</span></div>
+    <div class="tag">GTA 6 reels · clips · captions — sab is PC par</div>
+  </div>
+  <div class="pills">
+    <div class="pill" id="p-work"><i class="dot"></i><span>idle</span></div>
+    <div class="pill" id="p-sheet"><i class="dot"></i><span>Sheet</span></div>
+    <div class="pill" id="p-auto"><i class="dot"></i><span>Auto-check</span></div>
+  </div>
+</header>
+
+<nav>
+  <button data-v="download" class="active">⬇ Download Reels</button>
+  <button data-v="clip">✂ Clip + Caption</button>
+  <button data-v="library">▶ Library</button>
+  <button data-v="settings">⚙ Settings</button>
+</nav>
+
+<main>
+  <section>
+    <!-- DOWNLOAD -->
+    <div class="view active card" id="v-download">
+      <h2>Reels / videos download</h2>
+      <p class="sub">Instagram reels, YouTube Shorts/videos, Facebook, X, TikTok... ek ya 100 links. Saare ek hi folder me aayenge.</p>
+      <label for="dl-links">Links (har link nayi line me, ya sab ek saath paste)</label>
+      <textarea id="dl-links" placeholder="https://www.instagram.com/reel/...&#10;https://youtube.com/shorts/...&#10;https://www.instagram.com/reel/..."></textarea>
+      <div class="count" id="dl-count">0 links</div>
+      <div class="row">
+        <div><label for="dl-folder">Folder ka naam (optional)</label>
+          <input type="text" id="dl-folder" placeholder="Reels 29 Nov"></div>
+        <div><label>Quality</label>
+          <div class="seg" id="dl-quality"><button data-q="best" class="on">Best</button><button data-q="1080">1080p</button><button data-q="720">720p</button></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="dl-go">Download shuru karo</button>
+        <span class="msg" id="dl-msg"></span>
+      </div>
+      <div class="hint">Instagram login maange to Firefox me Instagram par login rakho. Tool Firefox ki cookies khud use karta hai.</div>
+    </div>
+
+    <!-- CLIP -->
+    <div class="view card" id="v-clip">
+      <h2>Lambi video / stream → clips + caption</h2>
+      <p class="sub">Farm ka engine: poori video sunta hai, best GTA 6 moments chunta hai, 9:16 edit karta hai (streamer upar, game neeche), captions aur hook lagata hai.</p>
+      <label for="cl-links">Video / stream link (ek se zyada ho to har ek alag job banegi)</label>
+      <textarea id="cl-links" style="min-height:90px" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+      <div class="row">
+        <div><label>Caption chahiye?</label>
+          <div class="seg" id="cl-caption"><button data-v="yes" class="on">Haan</button><button data-v="no">Nahi</button></div></div>
+        <div><label for="cl-clips">Kitne clips</label>
+          <input type="number" id="cl-clips" min="1" max="20" placeholder="Settings se"></div>
+        <div><label>Voiceover</label>
+          <div class="seg" id="cl-voice"><button data-v="" class="on">Settings</button><button data-v="yes">Haan</button><button data-v="no">Nahi</button></div></div>
+        <div><label>Layout</label>
+          <div class="seg" id="cl-layout"><button data-v="" class="on">Settings</button><button data-v="split">Split</button><button data-v="auto">Auto</button></div></div>
+      </div>
+      <label for="cl-tags">Is video ke extra hashtags (har clip par lagenge)</label>
+      <input type="text" id="cl-tags" placeholder="#streamername #gtaclips">
+      <div class="hint" id="cl-common">Common hashtags (har clip par): …</div>
+      <div class="actions">
+        <button class="btn" id="cl-go">Clips banao</button>
+        <span class="msg" id="cl-msg"></span>
+      </div>
+      <div class="hint">Is PC par ek clip banne me ~15-25 min lagte hain (farm saath chal raha ho to). Tab band kar sakte ho: kaam chalta rahega aur Library me mil jayega.</div>
+    </div>
+
+    <!-- LIBRARY -->
+    <div class="view card" id="v-library">
+      <h2>Library</h2>
+      <p class="sub">Bane hue clips (caption ke saath) aur downloads. Copy dabao, seedha post me paste karo.</p>
+      <div class="seg lib-tabs" id="lib-tab"><button data-v="clips" class="on">Clips</button><button data-v="downloads">Downloads</button></div>
+      <div id="lib"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view card" id="v-settings">
+      <h2>Settings</h2>
+      <p class="sub">Website ke jobs ke liye. Google Sheet wale jobs Sheet ke Settings tab ko follow karte hain.</p>
+      <div id="set"></div>
+      <div class="actions"><button class="btn" id="set-save">Save</button><span class="msg" id="set-msg"></span></div>
+      <div class="hint" id="sheet-box"></div>
+    </div>
+  </section>
+
+  <aside class="card jobs">
+    <div class="jobs-head"><h3>Jobs</h3><button class="btn ghost small" id="clear">Done hata do</button></div>
+    <div id="jobs"></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fileUrl = (p, dl) => "/file?p=" + encodeURIComponent(p) + (dl ? "&download=1" : "");
+const api = async (path, body) => {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 1800); };
+const linksIn = t => [...new Set((t.match(/https?:\/\/[^\s,;"'<>]+/gi) || []))];
+const segVal = id => $(`#${id} .on`)?.dataset.v ?? $(`#${id} .on`)?.dataset.q;
+$$(".seg").forEach(s => s.addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  s.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === e.target));
+  if (s.id === "lib-tab") loadLib();
+}));
+
+// --- tabs
+$$("nav button").forEach(b => b.onclick = () => {
+  $$("nav button").forEach(x => x.classList.toggle("active", x === b));
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + b.dataset.v));
+  if (b.dataset.v === "library") loadLib();
+  location.hash = b.dataset.v;
+});
+if (location.hash) $(`nav button[data-v="${location.hash.slice(1)}"]`)?.click();
+
+// --- download
+$("#dl-links").oninput = () => { const n = linksIn($("#dl-links").value).length; $("#dl-count").textContent = n + (n === 1 ? " link" : " links"); };
+$("#dl-go").onclick = async () => {
+  const links = $("#dl-links").value;
+  if (!linksIn(links).length) { $("#dl-msg").className = "msg err"; $("#dl-msg").textContent = "Pehle link paste karo"; return; }
+  $("#dl-go").disabled = true;
+  try {
+    await api("/api/download", {links, folder: $("#dl-folder").value, quality: segVal("dl-quality")});
+    $("#dl-links").value = ""; $("#dl-links").oninput(); $("#dl-msg").className = "msg"; $("#dl-msg").textContent = "Shuru ho gaya → Jobs dekho";
+    refresh();
+  } catch (e) { $("#dl-msg").className = "msg err"; $("#dl-msg").textContent = e.message; }
+  $("#dl-go").disabled = false;
+};
+
+// --- clip
+$("#cl-go").onclick = async () => {
+  const links = $("#cl-links").value;
+  if (!linksIn(links).length) { $("#cl-msg").className = "msg err"; $("#cl-msg").textContent = "Pehle video ka link paste karo"; return; }
+  const vo = segVal("cl-voice");
+  $("#cl-go").disabled = true;
+  try {
+    const r = await api("/api/clip", {links, caption: segVal("cl-caption") === "yes", hashtags: $("#cl-tags").value,
+      clips: $("#cl-clips").value, voiceover: vo === "" ? null : vo === "yes", layout: segVal("cl-layout")});
+    $("#cl-links").value = ""; $("#cl-msg").className = "msg"; $("#cl-msg").textContent = `${r.ids.length} job line me lag gayi → Jobs dekho`;
+    refresh();
+  } catch (e) { $("#cl-msg").className = "msg err"; $("#cl-msg").textContent = e.message; }
+  $("#cl-go").disabled = false;
+};
+
+// --- jobs
+const open = new Set();
+function jobHtml(j) {
+  const res = j.result || {}, last = j.log[j.log.length - 1] || "";
+  let links = "";
+  if (j.status === "done" && j.kind === "download") links = `<button class="btn ghost small" data-open="${esc(res.ok?.[0]?.path || "")}">Folder kholo</button><span class="kind">${res.ok?.length || 0} ok · ${res.failed?.length || 0} failed</span>`;
+  if (j.status === "done" && j.kind === "clip") links = `<button class="btn ghost small" data-lib="1">${res.clips?.length || 0} clips dekho</button><button class="btn ghost small" data-open="${esc(res.clips?.[0]?.path || "")}">Folder</button>`;
+  return `<div class="job ${open.has(j.id) ? "open" : ""}" data-id="${j.id}">
+    <div class="job-top"><span class="badge b-${j.status}">${j.status}</span><span class="job-title" title="${esc(j.title)}">${esc(j.title)}</span><span class="kind">${j.kind} · ${j.created}</span></div>
+    ${j.status === "running" || j.status === "waiting" ? '<div class="bar"><i></i></div>' : ""}
+    <div class="job-last">${esc(j.error || last.slice(9))}</div>
+    ${links ? `<div class="job-links">${links}</div>` : ""}
+    <div class="log">${esc(j.log.join("\n"))}</div></div>`;
+}
+async function refresh() {
+  try {
+    const [jobs, st] = await Promise.all([api("/api/jobs"), api("/api/status")]);
+    $("#jobs").innerHTML = jobs.length ? jobs.map(jobHtml).join("") : '<div class="empty">Abhi koi job nahi.<br>Link paste karo aur shuru karo.</div>';
+    $$(".job .log").forEach(l => l.scrollTop = l.scrollHeight);
+    const pill = (id, on, text, busy) => { $(id + " .dot").className = "dot" + (busy ? " busy" : on ? " on" : ""); $(id + " span").textContent = text; };
+    pill("#p-work", false, st.busy ? "kaam chal raha hai" : st.sheet_window ? "Sheet window busy" : "idle", st.busy || st.sheet_window);
+    pill("#p-sheet", st.sheet, st.sheet ? "Sheet connected" : "Sheet not set");
+    pill("#p-auto", st.auto_check, st.auto_check ? "Auto-check on" : "Auto-check off");
+    window._st = st;
+  } catch (e) { $("#p-work span").textContent = "website band hai"; }
+}
+$("#jobs").onclick = e => {
+  const o = e.target.closest("[data-open]"); if (o) { api("/api/open", {path: o.dataset.open}); return; }
+  if (e.target.closest("[data-lib]")) { $('nav button[data-v="library"]').click(); return; }
+  const j = e.target.closest(".job"); if (!j) return;
+  open.has(j.dataset.id) ? open.delete(j.dataset.id) : open.add(j.dataset.id); j.classList.toggle("open");
+};
+$("#clear").onclick = async () => { await api("/api/clear", {}); refresh(); };
+
+// --- library
+async function loadLib() {
+  const lib = await api("/api/library"), which = segVal("lib-tab"), list = lib[which];
+  if (!list.length) { $("#lib").innerHTML = `<div class="empty">${which === "clips" ? "Abhi koi clip nahi bana." : "Abhi kuch download nahi hua."}</div>`; return; }
+  $("#lib").innerHTML = list.map(f => `<div class="folder">
+    <div class="folder-head"><h4>${esc(f.name)}</h4><span class="when">${f.count} video · ${f.when}</span>
+      <button class="btn ghost small" data-open="${esc(f.path)}">Folder kholo</button></div>
+    <div class="grid">${f.items.map(it => `<div class="clip ${which === "downloads" ? "" : ""}">
+      <video src="${fileUrl(it.path)}" controls preload="metadata"></video>
+      <div class="body"><div class="name">${esc(it.name)} <span class="kind">${it.mb} MB</span></div>
+        ${it.caption ? `<div class="cap">${esc(captionOnly(it.caption))}</div>` : ""}
+        <div class="btns">${it.caption ? `<button class="btn small" data-copy="${esc(captionOnly(it.caption))}">Copy caption</button>` : ""}
+          <a class="btn ghost small" href="${fileUrl(it.path, true)}" style="text-decoration:none">Save</a></div></div></div>`).join("")}</div></div>`).join("");
+}
+const captionOnly = t => t.split("\n\n").slice(1).join("\n\n").trim() || t;
+$("#lib").onclick = e => {
+  const c = e.target.closest("[data-copy]"); if (c) { navigator.clipboard.writeText(c.dataset.copy).then(() => toast("Caption copy ho gaya ✓")); return; }
+  const o = e.target.closest("[data-open]"); if (o) api("/api/open", {path: o.dataset.open});
+};
+
+// --- settings
+const SET = [
+  ["common_hashtags", "Common hashtags", "Har clip par same lagenge", "text"],
+  ["add_ai_hashtags", "AI hashtags bhi?", "yes = AI ke hashtags bhi jodo", ["no", "yes"]],
+  ["caption_default", "Caption by default", "", ["yes", "no"]],
+  ["clips_per_video", "Clips per video", "Ek video se kitne clips", "number"],
+  ["caption_language", "Caption ki bhasha", "", ["auto", "hinglish", "english"]],
+  ["default_layout", "Layout", "split = streamer upar, game neeche", ["split", "auto"]],
+  ["voice_commentary", "AI voiceover", "AI awaaz ka intro", ["no", "yes"]],
+  ["only_topic_videos", "Sirf GTA 6 videos", "yes = jo video GTA 6 ki nahi hai use chhod do", ["no", "yes"]],
+];
+async function loadSettings() {
+  const s = await api("/api/settings");
+  $("#set").innerHTML = SET.map(([k, name, help, t]) => `<div class="set-row"><b>${name}<small>${help}</small></b>${
+    Array.isArray(t) ? `<select data-k="${k}">${t.map(o => `<option ${s[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
+    : `<input type="${t}" data-k="${k}" value="${esc(s[k])}">`}</div>`).join("");
+  $("#cl-common").textContent = "Common hashtags (har clip par): " + s.common_hashtags;
+  if (s.caption_default === "no") $('#cl-caption [data-v="no"]').click();
+  const st = window._st || await api("/api/status");
+  $("#sheet-box").innerHTML = st.sheet
+    ? `Google Sheet connected. <button class="btn ghost small" id="sheet-now">Sheet abhi check karo</button>`
+    : "Google Sheet abhi connect nahi hai: README me 4 steps hain (share + ID .env me).";
+  $("#sheet-now")?.addEventListener("click", async () => { try { await api("/api/sheet", {}); toast("Sheet job shuru"); refresh(); } catch (e) { toast(e.message); } });
+}
+$("#set-save").onclick = async () => {
+  const body = {}; $$("#set [data-k]").forEach(i => body[i.dataset.k] = i.value);
+  await api("/api/settings", body); $("#set-msg").textContent = "Saved ✓"; loadSettings(); setTimeout(() => $("#set-msg").textContent = "", 2000);
+};
+
+// --- keep-alive: the website closes itself ~2 min after this tab is gone
+setInterval(() => api("/api/ping", {}).catch(() => {}), 20000);
+setInterval(refresh, 3000);
+refresh().then(loadSettings);
+</script>
+</body>
+</html>
