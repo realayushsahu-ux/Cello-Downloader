@@ -116,7 +116,7 @@ def installed() -> bool:
     return subprocess.run(["schtasks", "/Query", "/TN", TASK], capture_output=True, text=True).returncode == 0
 
 
-SHORTCUTS = [("GTA6 Download Reels", "reels", "175"), ("GTA6 Clip Video", "clip", "115"),
+SHORTCUTS = [("celloDownloader", "web", "13"), ("GTA6 Download Reels", "reels", "175"), ("GTA6 Clip Video", "clip", "115"),
              ("GTA6 Check Sheet Now", "sheet", "238")]
 
 
@@ -128,7 +128,7 @@ def shortcuts() -> list:
         for where in places:
             ps = (f"$d={where};"
                   "$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d '" + name + ".lnk'));"
-                  f"$s.TargetPath='{python(True)}';"
+                  f"$s.TargetPath='{python(cmd != 'web')}';"
                   "$s.Arguments='" + f'"{HOME / "cliptool.py"}" {cmd}'.replace("'", "''") + "';"
                   "$s.WorkingDirectory='" + str(HOME).replace("'", "''") + "';"
                   f"$s.IconLocation=\"$env:SystemRoot\\System32\\shell32.dll,{icon}\";"
