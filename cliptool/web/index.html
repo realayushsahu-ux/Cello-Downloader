@@ -305,9 +305,33 @@ function jobHtml(j) {
     ${links ? `<div class="job-links">${links}</div>` : ""}
     <div class="log">${esc(j.log.join("\n"))}</div></div>`;
 }
+// --- a finished job: Windows notification (when allowed) + count in the tab title, so a 20-min clip
+//     job can run while you do something else
+const seenState = {};
+let unseen = 0;
+function announce(jobs) {
+  const first = !announce.loaded;              // jobs already finished before this page opened: no alert
+  announce.loaded = true;
+  for (const j of jobs) {
+    const before = seenState[j.id];
+    seenState[j.id] = j.status;
+    if (first || before === j.status || !["done", "failed"].includes(j.status)) continue;
+    const text = j.status === "done"
+      ? (j.kind === "clip" ? `${j.result?.clips?.length || 0} clips ready ✓` : j.kind === "download" ? `${j.result?.ok?.length || 0} download ho gaye ✓` : "Sheet ka kaam ho gaya ✓")
+      : "Fail: " + (j.error || "").slice(0, 80);
+    if (document.hidden) unseen++;
+    if (window.Notification && Notification.permission === "granted") new Notification("celloDownloader", {body: text});
+    else toast(text);
+  }
+  document.title = (unseen ? `(${unseen}) ` : "") + "celloDownloader";
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { unseen = 0; document.title = "celloDownloader"; } });
+document.addEventListener("click", () => { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); }, {once: true});
+
 async function refresh() {
   try {
     const [jobs, st] = await Promise.all([api("/api/jobs"), api("/api/status")]);
+    announce(jobs);
     $("#jobs").innerHTML = jobs.length ? jobs.map(jobHtml).join("") : '<div class="empty">Abhi koi job nahi.<br>Link paste karo aur shuru karo.</div>';
     $$(".job .log").forEach(l => l.scrollTop = l.scrollHeight);
     const pill = (id, on, text, busy) => { $(id + " .dot").className = "dot" + (busy ? " busy" : on ? " on" : ""); $(id + " span").textContent = text; };
