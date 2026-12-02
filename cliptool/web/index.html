@@ -188,6 +188,7 @@
       <h2>Library</h2>
       <p class="sub">Bane hue clips (caption ke saath) aur downloads. Copy dabao, seedha post me paste karo.</p>
       <div class="seg lib-tabs" id="lib-tab"><button data-v="clips" class="on">Clips</button><button data-v="downloads">Downloads</button></div>
+      <input type="text" id="lib-q" placeholder="🔍 Dhoondho: folder, file ya caption ka shabd" style="margin-bottom:18px">
       <div id="lib"></div>
     </div>
 
@@ -325,11 +326,16 @@ $("#jobs").onclick = e => {
   open.has(j.dataset.id) ? open.delete(j.dataset.id) : open.add(j.dataset.id); j.classList.toggle("open");
 };
 $("#clear").onclick = async () => { await api("/api/clear", {}); refresh(); };
+let libT; $("#lib-q").oninput = () => { clearTimeout(libT); libT = setTimeout(loadLib, 250); };
 
 // --- library
 async function loadLib() {
-  const lib = await api("/api/library"), which = segVal("lib-tab"), list = lib[which];
-  if (!list.length) { $("#lib").innerHTML = `<div class="empty">${which === "clips" ? "Abhi koi clip nahi bana." : "Abhi kuch download nahi hua."}</div>`; return; }
+  const lib = await api("/api/library"), which = segVal("lib-tab"), q = $("#lib-q").value.trim().toLowerCase();
+  const has = t => String(t || "").toLowerCase().includes(q);
+  const list = !q ? lib[which] : lib[which]
+    .map(f => has(f.name) ? f : {...f, items: f.items.filter(it => has(it.name) || has(it.caption))})
+    .filter(f => f.items.length).map(f => ({...f, count: f.items.length}));
+  if (!list.length) { $("#lib").innerHTML = `<div class="empty">${q ? "Is shabd se kuch nahi mila." : which === "clips" ? "Abhi koi clip nahi bana." : "Abhi kuch download nahi hua."}</div>`; return; }
   $("#lib").innerHTML = list.map(f => `<div class="folder">
     <div class="folder-head"><h4>${esc(f.name)}</h4><span class="when">${f.count} video · ${f.when}</span>
       <button class="btn ghost small" data-open="${esc(f.path)}">Folder kholo</button></div>
