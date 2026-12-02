@@ -147,7 +147,7 @@
         <div><label for="dl-folder">Folder ka naam (optional)</label>
           <input type="text" id="dl-folder" placeholder="Reels 29 Nov"></div>
         <div><label>Quality</label>
-          <div class="seg" id="dl-quality"><button data-q="best" class="on">Best</button><button data-q="1080">1080p</button><button data-q="720">720p</button></div></div>
+          <div class="seg" id="dl-quality"><button data-q="best" class="on">Best</button><button data-q="1080">1080p</button><button data-q="720">720p</button><button data-q="audio">Audio (mp3)</button></div></div>
       </div>
       <div class="actions">
         <button class="btn" id="dl-go">Download shuru karo</button>
@@ -334,7 +334,7 @@ async function loadLib() {
     <div class="folder-head"><h4>${esc(f.name)}</h4><span class="when">${f.count} video · ${f.when}</span>
       <button class="btn ghost small" data-open="${esc(f.path)}">Folder kholo</button></div>
     <div class="grid">${f.items.map(it => `<div class="clip ${which === "downloads" ? "" : ""}">
-      <video src="${fileUrl(it.path)}" controls preload="metadata"></video>
+      ${it.name.endsWith(".mp3") ? `<audio src="${fileUrl(it.path)}" controls preload="none" style="width:100%;margin:12px 0 0"></audio>` : `<video src="${fileUrl(it.path)}" controls preload="metadata"></video>`}
       <div class="body"><div class="name">${esc(it.name)} <span class="kind">${it.mb} MB</span></div>
         ${it.caption ? `<div class="cap">${esc(captionOnly(it.caption))}</div>` : ""}
         <div class="btns">${it.caption ? `<button class="btn small" data-copy="${esc(captionOnly(it.caption))}">Copy caption</button>` : ""}

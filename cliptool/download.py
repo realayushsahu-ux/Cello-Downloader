@@ -62,6 +62,9 @@ def download_one(url: str, folder: Path, quality="best") -> tuple[bool, str]:
             "--write-description", "-o", f"description:{folder / name}",   # the reel's own caption
             "--print", "after_move:filepath", "--retries", "5", "--fragment-retries", "5",
             "--download-archive", str(folder / "_downloaded.txt")]       # same link again → skipped
+    if str(quality).lower() in ("audio", "mp3"):            # only the sound (trending audio for your own reels)
+        i = base.index("-f")
+        base[i:i + 4] = ["-f", "ba/b", "-x", "--audio-format", "mp3"]
     if "youtu" in url and not shutil.which("deno"):
         base += ["--js-runtimes", "node"]
     tries = [[]] + ([_cookie_args()] if _cookie_args() else [])

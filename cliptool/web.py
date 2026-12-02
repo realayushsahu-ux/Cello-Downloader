@@ -175,7 +175,7 @@ def library() -> dict:
         if not root.exists():
             return out
         for d in sorted((x for x in root.iterdir() if x.is_dir()), key=lambda x: x.stat().st_mtime, reverse=True)[:60]:
-            vids = sorted(d.glob("*.mp4"))
+            vids = sorted([*d.glob("*.mp4"), *d.glob("*.mp3")])
             items = []
             for v in vids:
                 cap = d / f"{v.stem} - caption.txt"
