@@ -319,6 +319,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, save_settings(body))
         if path == "/api/open":
             p = _safe_path(body.get("path", ""))
+            if p in (engine.CLIPS_OUT.resolve(), engine.DOWNLOADS_OUT.resolve()):
+                p.mkdir(parents=True, exist_ok=True)       # header buttons work before the first job too
             if p:
                 open_folder(p if p.is_dir() else p.parent)
             return self._send(200, {"ok": bool(p)})

@@ -121,6 +121,8 @@
     <div class="tag">GTA 6 reels · clips · captions — sab is PC par</div>
   </div>
   <div class="pills">
+    <button class="pill" data-open="Clips" style="cursor:pointer">📁 Clips</button>
+    <button class="pill" data-open="Downloads" style="cursor:pointer">📁 Downloads</button>
     <div class="pill" id="p-work"><i class="dot"></i><span>idle</span></div>
     <div class="pill" id="p-sheet"><i class="dot"></i><span>Sheet</span></div>
     <div class="pill" id="p-auto"><i class="dot"></i><span>Auto-check</span></div>
@@ -350,6 +352,7 @@ $("#jobs").onclick = e => {
   open.has(j.dataset.id) ? open.delete(j.dataset.id) : open.add(j.dataset.id); j.classList.toggle("open");
 };
 $("#clear").onclick = async () => { await api("/api/clear", {}); refresh(); };
+$$("header [data-open]").forEach(b => b.onclick = () => api("/api/open", {path: b.dataset.open}).then(() => toast("Folder khul raha hai")));
 let libT; $("#lib-q").oninput = () => { clearTimeout(libT); libT = setTimeout(loadLib, 250); };
 
 // --- library
