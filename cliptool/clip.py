@@ -117,4 +117,11 @@ def export(vid, caption: bool, own_tags: list, ai_tags: bool) -> dict:
         out.append(info)
     (folder / "ALL CAPTIONS.txt").write_text(
         f"{v.get('title')}\n{v.get('url')}\n\n" + "\n".join(all_txt), encoding="utf-8")
+    import csv                                          # same list for Excel / Google Sheets (utf-8-sig: emoji ok)
+    with open(folder / "ALL CAPTIONS.csv", "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Clip", "File", "Length (s)", "Hook", "Title", "Caption", "Hashtags", "Copy this", "Source time"])
+        for c in out:
+            w.writerow([c["n"], Path(c["file"]).name, c["length"], c["hook"], c["title"], c["caption"],
+                        c["hashtags"], c["copy"], c["source_time"]])
     return {"folder": str(folder), "title": v.get("title") or vid, "url": v.get("url"), "clips": out}
