@@ -71,6 +71,11 @@ def cmd_reels(a):
     if not links:
         print("koi link nahi mila")
         return 1
+    from cliptool.download import QUALITY
+    ok_q = set(QUALITY) | {"audio", "mp3"}
+    if str(a.quality).lower().rstrip("p") not in ok_q:
+        print(f"quality '{a.quality}' samajh nahi aaya. Ye chalega: {', '.join(sorted(ok_q))}")
+        return 1
     folder = a.folder if a.urls else input("Folder ka naam (khali = 'Reels <date>'): ").strip()
     res = download_batch(links, folder, a.quality)
     print(f"\n{len(res['ok'])} downloaded, {len(res['failed'])} failed  →  {res['folder']}")
