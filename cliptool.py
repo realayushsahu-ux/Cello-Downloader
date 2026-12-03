@@ -212,6 +212,8 @@ def cmd_doctor(_):
     import core.db as db
     line(str(engine.WORK) in str(db.DB_FILE), f"own database: {db.DB_FILE}")
     line(shutil.which("ffmpeg"), "ffmpeg")
+    free = shutil.disk_usage(engine.HOME).free / 1e9
+    line(free >= 10, f"free disk space: {free:.1f} GB" + ("" if free >= 10 else "  ← 10 GB se kam, purane clips hatao"))
     line(Path(_ytdlp()).exists(), f"yt-dlp: {_ytdlp()}")
     line(env("OPENAI_API_KEY") or env("GEMINI_API_KEY"), f"AI key (from the farm's .env), provider {s['ai_provider']}")
     key = env("GOOGLE_SERVICE_ACCOUNT_FILE")
