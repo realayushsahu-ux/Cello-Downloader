@@ -124,4 +124,6 @@ def export(vid, caption: bool, own_tags: list, ai_tags: bool) -> dict:
         for c in out:
             w.writerow([c["n"], Path(c["file"]).name, c["length"], c["hook"], c["title"], c["caption"],
                         c["hashtags"], c["copy"], c["source_time"]])
-    return {"folder": str(folder), "title": v.get("title") or vid, "url": v.get("url"), "clips": out}
+    result = {"folder": str(folder), "title": v.get("title") or vid, "url": v.get("url"), "clips": out}
+    (folder / "clips.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    return result
