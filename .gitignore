@@ -11,3 +11,7 @@ __pycache__/
 *.mp4
 *.webm
 *.mkv
+*.mp3
+*.m4a
+.vscode/
+.idea/
